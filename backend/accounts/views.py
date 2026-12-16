@@ -83,3 +83,16 @@ def user_profile(request):
         },
         status=status.HTTP_200_OK
     )
+
+@api_view(['POST'])
+@permission_classes([IsAuthenticated])
+def logout_user(request):
+
+    request.user.auth_token.delete()
+
+    return Response(
+        {
+            'message': 'Logout successful'
+        },
+        status=status.HTTP_200_OK
+    )
