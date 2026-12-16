@@ -5,7 +5,7 @@ from rest_framework.response import Response
 from rest_framework import status
 from rest_framework.authtoken.models import Token
 from .serializers import LoginSerializer
-
+from rest_framework.permissions import IsAuthenticated
 from .serializers import RegisterSerializer
 
 
@@ -66,3 +66,20 @@ def login_user(request):
         status=status.HTTP_400_BAD_REQUEST
     )
 
+
+@api_view(['GET'])
+@permission_classes([IsAuthenticated])
+def user_profile(request):
+
+    user = request.user
+
+    return Response(
+        {
+            'id': user.id,
+            'username': user.username,
+            'email': user.email,
+            'role': user.role,
+            'phone': user.phone
+        },
+        status=status.HTTP_200_OK
+    )
