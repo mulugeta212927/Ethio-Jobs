@@ -1,7 +1,7 @@
 
 from django.urls import path
 
-from .views import job_detail,apply_for_job,employer_applications,update_application_status
+from .views import job_detail,apply_for_job,employer_applications,update_application_status,my_applications
 
 
 urlpatterns = [
@@ -17,6 +17,11 @@ urlpatterns = [
     'applications/<int:pk>/status/',
     update_application_status,
     name='update-application-status'
+),
+path(
+    'my-applications/',
+    my_applications,
+    name='my-applications'
 ),
 
 ]

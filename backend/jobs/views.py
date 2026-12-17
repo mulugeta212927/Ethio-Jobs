@@ -171,3 +171,27 @@ def update_application_status(request, pk):
         serializer.data,
         status=status.HTTP_200_OK
     )
+
+@api_view(['GET'])
+@permission_classes([IsAuthenticated])
+def my_applications(request):
+
+    if request.user.role != 'job_seeker':
+        return Response(
+            {'error': 'Only job seekers can view their applications'},
+            status=status.HTTP_403_FORBIDDEN
+        )
+
+    applications = JobApplication.objects.filter(
+        applicant=request.user
+    ).order_by('-applied_at')
+
+    serializer = JobApplicationSerializer(
+        applications,
+        many=True
+    )
+
+    return Response(
+        serializer.data,
+        status=status.HTTP_200_OK
+    )
