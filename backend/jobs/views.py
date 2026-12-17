@@ -9,7 +9,7 @@ from rest_framework import status
 from .models import Job, JobApplication
 from .serializers import JobSerializer, JobApplicationSerializer
 from .permissions import IsJobOwner
-
+from .pagination import JobPagination
 
 @api_view(['GET', 'POST'])
 def job_list_create(request):
@@ -47,13 +47,12 @@ def job_list_create(request):
                 job_type=job_type
             )
 
-        serializer = JobSerializer(jobs, many=True)
+        paginator = JobPagination()
+        page = paginator.paginate_queryset(jobs, request)
 
-        return Response(
-            serializer.data,
-            status=status.HTTP_200_OK
-        )
-
+        serializer = JobSerializer(page, many=True)
+        return paginator.get_paginated_response(serializer.data)
+        
 
     elif request.method == 'POST':
 
