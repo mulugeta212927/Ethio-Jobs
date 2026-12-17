@@ -1,7 +1,7 @@
 
 from django.urls import path
 
-from .views import job_detail,apply_for_job,employer_applications,update_application_status,my_applications
+from .views import job_detail,apply_for_job,employer_applications,update_application_status,my_applications,job_list_create
 
 
 urlpatterns = [
@@ -23,5 +23,6 @@ path(
     my_applications,
     name='my-applications'
 ),
+    path('', job_list_create, name='job-list-create'),
 
 ]

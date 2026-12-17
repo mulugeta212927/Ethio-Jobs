@@ -1,14 +1,91 @@
 
+from django.db.models import Q
+
 from rest_framework.decorators import api_view, permission_classes
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework import status
 
-from .models import Job
-from .serializers import JobSerializer
-from .permissions import IsEmployer, IsJobOwner
 from .models import Job, JobApplication
 from .serializers import JobSerializer, JobApplicationSerializer
+from .permissions import IsJobOwner
+
+
+@api_view(['GET', 'POST'])
+def job_list_create(request):
+
+
+    if request.method == 'GET':
+
+        jobs = Job.objects.filter(is_active=True)
+
+        search = request.query_params.get('search')
+
+        location = request.query_params.get('location')
+
+        job_type = request.query_params.get('job_type')
+
+        # Search by job title or company name
+
+        if search:
+            jobs = jobs.filter(
+                Q(title__icontains=search) |
+                Q(company__icontains=search)
+            )
+
+        # Filter by location
+
+        if location:
+            jobs = jobs.filter(
+                location__icontains=location
+            )
+
+        # Filter by job type
+
+        if job_type:
+            jobs = jobs.filter(
+                job_type=job_type
+            )
+
+        serializer = JobSerializer(jobs, many=True)
+
+        return Response(
+            serializer.data,
+            status=status.HTTP_200_OK
+        )
+
+
+    elif request.method == 'POST':
+
+        if not request.user.is_authenticated:
+            return Response(
+                {'error': 'Authentication required'},
+                status=status.HTTP_401_UNAUTHORIZED
+            )
+
+        if request.user.role != 'employer':
+            return Response(
+                {'error': 'Only employers can publish jobs'},
+                status=status.HTTP_403_FORBIDDEN
+            )
+
+        serializer = JobSerializer(data=request.data)
+
+        if serializer.is_valid():
+
+            serializer.save(employer=request.user)
+
+            return Response(
+                serializer.data,
+                status=status.HTTP_201_CREATED
+            )
+
+        return Response(
+            serializer.errors,
+            status=status.HTTP_400_BAD_REQUEST
+        )
+
+
 
 @api_view(['GET', 'PUT', 'PATCH', 'DELETE'])
 @permission_classes([IsAuthenticated])
@@ -16,13 +93,14 @@ def job_detail(request, pk):
 
     try:
         job = Job.objects.get(pk=pk)
+
     except Job.DoesNotExist:
         return Response(
             {'error': 'Job not found'},
             status=status.HTTP_404_NOT_FOUND
         )
 
-    if not request.user.role == 'employer':
+    if request.user.role != 'employer':
         return Response(
             {'error': 'Only employers can access this action'},
             status=status.HTTP_403_FORBIDDEN
@@ -35,10 +113,13 @@ def job_detail(request, pk):
         )
 
     if request.method == 'GET':
+
         serializer = JobSerializer(job)
+
         return Response(serializer.data)
 
     elif request.method in ['PUT', 'PATCH']:
+
         serializer = JobSerializer(
             job,
             data=request.data,
@@ -46,7 +127,9 @@ def job_detail(request, pk):
         )
 
         if serializer.is_valid():
+
             serializer.save()
+
             return Response(serializer.data)
 
         return Response(
@@ -55,12 +138,15 @@ def job_detail(request, pk):
         )
 
     elif request.method == 'DELETE':
+
         job.delete()
 
         return Response(
             {'message': 'Job deleted successfully'},
             status=status.HTTP_200_OK
         )
+
+
 
 @api_view(['POST'])
 @permission_classes([IsAuthenticated])
@@ -74,6 +160,7 @@ def apply_for_job(request, pk):
 
     try:
         job = Job.objects.get(pk=pk, is_active=True)
+
     except Job.DoesNotExist:
         return Response(
             {'error': 'Job not found or inactive'},
@@ -109,6 +196,9 @@ def apply_for_job(request, pk):
         status=status.HTTP_400_BAD_REQUEST
     )
 
+
+
+
 @api_view(['GET'])
 @permission_classes([IsAuthenticated])
 def employer_applications(request):
@@ -133,6 +223,9 @@ def employer_applications(request):
         status=status.HTTP_200_OK
     )
 
+
+
+
 @api_view(['PATCH'])
 @permission_classes([IsAuthenticated])
 def update_application_status(request, pk):
@@ -148,6 +241,7 @@ def update_application_status(request, pk):
             pk=pk,
             job__employer=request.user
         )
+
     except JobApplication.DoesNotExist:
         return Response(
             {'error': 'Application not found'},
@@ -163,6 +257,7 @@ def update_application_status(request, pk):
         )
 
     application.status = new_status
+
     application.save()
 
     serializer = JobApplicationSerializer(application)
@@ -171,6 +266,7 @@ def update_application_status(request, pk):
         serializer.data,
         status=status.HTTP_200_OK
     )
+
 
 @api_view(['GET'])
 @permission_classes([IsAuthenticated])
