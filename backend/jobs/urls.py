@@ -1,9 +1,11 @@
 
 from django.urls import path
 
-from .views import job_list_create
+from .views import job_detail
 
 
 urlpatterns = [
-    path('', job_list_create, name='job-list-create'),
+
+        path('<int:pk>/', job_detail, name='job-detail'),
+
 ]

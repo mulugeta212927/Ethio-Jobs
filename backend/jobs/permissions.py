@@ -10,3 +10,10 @@ class IsEmployer(BasePermission):
             request.user.is_authenticated
             and request.user.role == 'employer'
         )
+
+
+class IsJobOwner(BasePermission):
+
+    def has_object_permission(self, request, view, obj):
+
+        return obj.employer == request.user
