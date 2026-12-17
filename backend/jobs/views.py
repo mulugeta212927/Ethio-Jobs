@@ -11,21 +11,18 @@ from .serializers import JobSerializer, JobApplicationSerializer
 from .permissions import IsJobOwner
 from .pagination import JobPagination
 
+
+# 1. LIST, SEARCH, FILTER, SORT AND CREATE JOBS
 @api_view(['GET', 'POST'])
 def job_list_create(request):
 
-
+    # GET: Retrieve jobs
     if request.method == 'GET':
 
         jobs = Job.objects.filter(is_active=True)
 
+        # SEARCH
         search = request.query_params.get('search')
-
-        location = request.query_params.get('location')
-
-        job_type = request.query_params.get('job_type')
-
-        # Search by job title or company name
 
         if search:
             jobs = jobs.filter(
@@ -33,27 +30,50 @@ def job_list_create(request):
                 Q(company__icontains=search)
             )
 
-        # Filter by location
+        # FILTER BY LOCATION
+        location = request.query_params.get('location')
 
         if location:
             jobs = jobs.filter(
                 location__icontains=location
             )
 
-        # Filter by job type
+        # FILTER BY JOB TYPE
+        job_type = request.query_params.get('job_type')
 
         if job_type:
             jobs = jobs.filter(
                 job_type=job_type
             )
 
+        # SORT JOBS
+        ordering = request.query_params.get(
+            'ordering',
+            '-created_at'
+        )
+
+        allowed_ordering = [
+            'created_at',
+            '-created_at',
+            'title',
+            '-title',
+            'company',
+            '-company',
+        ]
+
+        if ordering in allowed_ordering:
+            jobs = jobs.order_by(ordering)
+
+        # PAGINATION
         paginator = JobPagination()
+
         page = paginator.paginate_queryset(jobs, request)
 
         serializer = JobSerializer(page, many=True)
-        return paginator.get_paginated_response(serializer.data)
-        
 
+        return paginator.get_paginated_response(serializer.data)
+
+    # POST: Create a new job
     elif request.method == 'POST':
 
         if not request.user.is_authenticated:
@@ -85,7 +105,7 @@ def job_list_create(request):
         )
 
 
-
+# 2. RETRIEVE, UPDATE AND DELETE A JOB
 @api_view(['GET', 'PUT', 'PATCH', 'DELETE'])
 @permission_classes([IsAuthenticated])
 def job_detail(request, pk):
@@ -146,7 +166,7 @@ def job_detail(request, pk):
         )
 
 
-
+# 3. APPLY FOR A JOB
 @api_view(['POST'])
 @permission_classes([IsAuthenticated])
 def apply_for_job(request, pk):
@@ -196,8 +216,7 @@ def apply_for_job(request, pk):
     )
 
 
-
-
+# 4. EMPLOYER VIEW APPLICATIONS
 @api_view(['GET'])
 @permission_classes([IsAuthenticated])
 def employer_applications(request):
@@ -223,8 +242,7 @@ def employer_applications(request):
     )
 
 
-
-
+# 5. ACCEPT OR REJECT APPLICATION
 @api_view(['PATCH'])
 @permission_classes([IsAuthenticated])
 def update_application_status(request, pk):
@@ -267,6 +285,7 @@ def update_application_status(request, pk):
     )
 
 
+# 6. JOB SEEKER VIEW APPLICATION HISTORY
 @api_view(['GET'])
 @permission_classes([IsAuthenticated])
 def my_applications(request):
