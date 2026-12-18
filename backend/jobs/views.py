@@ -1,4 +1,6 @@
 
+from datetime import date
+
 from django.db.models import Q
 
 from rest_framework.decorators import api_view, permission_classes
@@ -21,7 +23,7 @@ def job_list_create(request):
 
         jobs = Job.objects.filter(is_active=True)
 
-        # SEARCH
+        # SEARCH BY JOB TITLE OR COMPANY
         search = request.query_params.get('search')
 
         if search:
@@ -42,9 +44,7 @@ def job_list_create(request):
         job_type = request.query_params.get('job_type')
 
         if job_type:
-            jobs = jobs.filter(
-                job_type=job_type
-            )
+            jobs = jobs.filter(job_type=job_type)
 
         # SORT JOBS
         ordering = request.query_params.get(
@@ -66,14 +66,13 @@ def job_list_create(request):
 
         # PAGINATION
         paginator = JobPagination()
-
         page = paginator.paginate_queryset(jobs, request)
 
         serializer = JobSerializer(page, many=True)
 
         return paginator.get_paginated_response(serializer.data)
 
-    # POST: Create a new job
+    # POST: CREATE A NEW JOB
     elif request.method == 'POST':
 
         if not request.user.is_authenticated:
@@ -127,16 +126,18 @@ def job_detail(request, pk):
 
     if not IsJobOwner().has_object_permission(request, None, job):
         return Response(
-            {'error': 'You cannot access another employer\'s job'},
+            {'error': "You cannot access another employer's job"},
             status=status.HTTP_403_FORBIDDEN
         )
 
+    # RETRIEVE JOB
     if request.method == 'GET':
 
         serializer = JobSerializer(job)
 
         return Response(serializer.data)
 
+    # UPDATE JOB
     elif request.method in ['PUT', 'PATCH']:
 
         serializer = JobSerializer(
@@ -156,6 +157,7 @@ def job_detail(request, pk):
             status=status.HTTP_400_BAD_REQUEST
         )
 
+    # DELETE JOB
     elif request.method == 'DELETE':
 
         job.delete()
@@ -171,12 +173,14 @@ def job_detail(request, pk):
 @permission_classes([IsAuthenticated])
 def apply_for_job(request, pk):
 
+    # CHECK USER ROLE
     if request.user.role != 'job_seeker':
         return Response(
             {'error': 'Only job seekers can apply for jobs'},
             status=status.HTTP_403_FORBIDDEN
         )
 
+    # GET ACTIVE JOB
     try:
         job = Job.objects.get(pk=pk, is_active=True)
 
@@ -186,6 +190,21 @@ def apply_for_job(request, pk):
             status=status.HTTP_404_NOT_FOUND
         )
 
+    # PREVENT EMPLOYER FROM APPLYING TO OWN JOB
+    if job.employer == request.user:
+        return Response(
+            {'error': 'You cannot apply for your own job'},
+            status=status.HTTP_403_FORBIDDEN
+        )
+
+    # CHECK APPLICATION DEADLINE
+    if job.application_deadline < date.today():
+        return Response(
+            {'error': 'The application deadline has passed.'},
+            status=status.HTTP_400_BAD_REQUEST
+        )
+
+    # CHECK DUPLICATE APPLICATION
     if JobApplication.objects.filter(
         job=job,
         applicant=request.user
@@ -196,6 +215,7 @@ def apply_for_job(request, pk):
             status=status.HTTP_400_BAD_REQUEST
         )
 
+    # VALIDATE APPLICATION DATA
     serializer = JobApplicationSerializer(data=request.data)
 
     if serializer.is_valid():
@@ -274,7 +294,6 @@ def update_application_status(request, pk):
         )
 
     application.status = new_status
-
     application.save()
 
     serializer = JobApplicationSerializer(application)
