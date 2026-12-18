@@ -1,6 +1,8 @@
 
+from datetime import date
+
 from rest_framework import serializers
-from .models import Job
+from .models import Job, JobApplication
 
 
 class JobSerializer(serializers.ModelSerializer):
@@ -38,8 +40,14 @@ class JobSerializer(serializers.ModelSerializer):
             'updated_at'
         ]
 
-from rest_framework import serializers
-from .models import Job, JobApplication
+    def validate_application_deadline(self, value):
+
+        if value < date.today():
+            raise serializers.ValidationError(
+                "Application deadline cannot be in the past."
+            )
+
+        return value
 
 
 class JobApplicationSerializer(serializers.ModelSerializer):
