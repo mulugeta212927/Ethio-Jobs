@@ -190,21 +190,6 @@ def apply_for_job(request, pk):
             status=status.HTTP_404_NOT_FOUND
         )
 
-    # PREVENT EMPLOYER FROM APPLYING TO OWN JOB
-    if job.employer == request.user:
-        return Response(
-            {'error': 'You cannot apply for your own job'},
-            status=status.HTTP_403_FORBIDDEN
-        )
-
-    # CHECK APPLICATION DEADLINE
-    if job.application_deadline < date.today():
-        return Response(
-            {'error': 'The application deadline has passed.'},
-            status=status.HTTP_400_BAD_REQUEST
-        )
-
-    # CHECK DUPLICATE APPLICATION
     if JobApplication.objects.filter(
         job=job,
         applicant=request.user
