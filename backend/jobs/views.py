@@ -18,7 +18,7 @@ from .pagination import JobPagination
 @api_view(['GET', 'POST'])
 def job_list_create(request):
 
-    # GET: Retrieve jobs
+    # GET: RETRIEVE JOBS
     if request.method == 'GET':
 
         jobs = Job.objects.filter(is_active=True)
@@ -66,6 +66,7 @@ def job_list_create(request):
 
         # PAGINATION
         paginator = JobPagination()
+
         page = paginator.paginate_queryset(jobs, request)
 
         serializer = JobSerializer(page, many=True)
@@ -190,6 +191,21 @@ def apply_for_job(request, pk):
             status=status.HTTP_404_NOT_FOUND
         )
 
+    # PREVENT EMPLOYER FROM APPLYING TO OWN JOB
+    if job.employer == request.user:
+        return Response(
+            {'error': 'You cannot apply for your own job'},
+            status=status.HTTP_403_FORBIDDEN
+        )
+
+    # CHECK APPLICATION DEADLINE
+    if job.application_deadline < date.today():
+        return Response(
+            {'error': 'The application deadline has passed.'},
+            status=status.HTTP_400_BAD_REQUEST
+        )
+
+    # CHECK DUPLICATE APPLICATION
     if JobApplication.objects.filter(
         job=job,
         applicant=request.user
@@ -306,6 +322,35 @@ def my_applications(request):
 
     serializer = JobApplicationSerializer(
         applications,
+        many=True
+    )
+
+    return Response(
+        serializer.data,
+        status=status.HTTP_200_OK
+    )
+
+
+# 7. EMPLOYER JOB MANAGEMENT DASHBOARD
+@api_view(['GET'])
+@permission_classes([IsAuthenticated])
+def employer_jobs(request):
+
+    # CHECK USER ROLE
+    if request.user.role != 'employer':
+        return Response(
+            {'error': 'Only employers can view their jobs'},
+            status=status.HTTP_403_FORBIDDEN
+        )
+
+    # GET JOBS POSTED BY THE LOGGED-IN EMPLOYER
+    jobs = Job.objects.filter(
+        employer=request.user
+    ).order_by('-created_at')
+
+    # SERIALIZE JOBS
+    serializer = JobSerializer(
+        jobs,
         many=True
     )
 
