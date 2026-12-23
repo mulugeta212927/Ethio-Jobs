@@ -6,7 +6,7 @@ import Home from './pages/Home';
 import Jobs from './pages/Jobs';
 import JobDetails from './pages/JobDetails';
 import EmployerRegister from './pages/EmployerRegister';
-
+import Login from './pages/Login';
 import './App.css';
 
 function App() {
@@ -26,7 +26,9 @@ function App() {
                <Route
     path="/employer-register"
     element={<EmployerRegister />}
+    
 />
+<Route path="/login" element={<Login />} />
             </Routes>
 
         </BrowserRouter>
