@@ -17,3 +17,39 @@
     margin: auto;
     line-height: 1.7;
 }
+
+
+.job-filters {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr;
+    gap: 15px;
+    margin-bottom: 35px;
+}
+
+.job-filters input,
+.job-filters select {
+    width: 100%;
+    padding: 13px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    font-size: 14px;
+    outline: none;
+}
+
+.job-filters input:focus,
+.job-filters select:focus {
+    border-color: #2563eb;
+}
+
+.no-jobs {
+    color: #64748b;
+    text-align: center;
+    padding: 30px;
+    grid-column: 1 / -1;
+}
+
+@media (max-width: 768px) {
+    .job-filters {
+        grid-template-columns: 1fr;
+    }
+}

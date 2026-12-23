@@ -1,45 +1,13 @@
-
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
+import jobs from '../data/jobs';
 import './Jobs.css';
-
-const jobs = [
-    {
-        id: 1,
-        title: 'Frontend Developer',
-        company: 'EthioTech Solutions',
-        location: 'Addis Ababa',
-        jobType: 'Full Time',
-        salary: 'Negotiable',
-        deadline: '2027-01-15'
-    },
-    {
-        id: 2,
-        title: 'Backend Developer',
-        company: 'Digital Ethiopia',
-        location: 'Bahir Dar',
-        jobType: 'Full Time',
-        salary: 'Negotiable',
-        deadline: '2027-01-20'
-    },
-    {
-        id: 3,
-        title: 'Junior React Developer',
-        company: 'Abay Technology',
-        location: 'Dessie',
-        jobType: 'Internship',
-        salary: 'Negotiable',
-        deadline: '2027-01-25'
-    }
-];
-
 function Jobs() {
 
-    // Store search values
     const [search, setSearch] = useState('');
     const [location, setLocation] = useState('');
     const [jobType, setJobType] = useState('');
 
-    // Filter jobs
     const filteredJobs = jobs.filter((job) => {
 
         const matchesSearch =
@@ -63,7 +31,6 @@ function Jobs() {
                 <p>Explore career opportunities across Ethiopia.</p>
             </div>
 
-            {/* SEARCH AND FILTER SECTION */}
             <div className="job-filters">
 
                 <input
@@ -93,7 +60,6 @@ function Jobs() {
 
             </div>
 
-            {/* JOB RESULTS */}
             <div className="jobs-list">
 
                 {filteredJobs.length > 0 ? (
@@ -109,9 +75,12 @@ function Jobs() {
                             <p><strong>Salary:</strong> {job.salary}</p>
                             <p><strong>Deadline:</strong> {job.deadline}</p>
 
-                            <button type="button">
+                            <Link
+                                to={`/jobs/${job.id}`}
+                                className="details-btn"
+                            >
                                 View Details
-                            </button>
+                            </Link>
 
                         </div>
                     ))

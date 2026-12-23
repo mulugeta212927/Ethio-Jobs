@@ -1,5 +1,24 @@
 
-/* JOB SEARCH AND FILTERS */
+.jobs-page {
+    padding: 50px 7%;
+}
+
+.jobs-header {
+    text-align: center;
+    margin-bottom: 40px;
+}
+
+.jobs-header h1 {
+    color: #1e293b;
+    font-size: 34px;
+    margin-bottom: 12px;
+}
+
+.jobs-header p {
+    color: #64748b;
+}
+
+/* SEARCH AND FILTERS */
 .job-filters {
     display: grid;
     grid-template-columns: 2fr 1fr 1fr;
@@ -22,15 +41,60 @@
     border-color: #2563eb;
 }
 
+/* JOB CARDS */
+.jobs-list {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 25px;
+}
+
+.job-card {
+    background-color: white;
+    padding: 25px;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+}
+
+.job-card h2 {
+    color: #2563eb;
+    margin-bottom: 18px;
+}
+
+.job-card p {
+    color: #475569;
+    margin-bottom: 10px;
+}
+
+/* DETAILS BUTTON */
+.details-btn {
+    display: inline-block;
+    background-color: #2563eb;
+    color: white;
+    text-decoration: none;
+    padding: 11px 20px;
+    border-radius: 5px;
+    margin-top: 15px;
+}
+
+.details-btn:hover {
+    background-color: #1d4ed8;
+}
+
+/* NO JOBS MESSAGE */
 .no-jobs {
     color: #64748b;
     text-align: center;
     padding: 30px;
-    grid-column: 1 / -1;
 }
 
+/* RESPONSIVE DESIGN */
 @media (max-width: 768px) {
     .job-filters {
+        grid-template-columns: 1fr;
+    }
+
+    .jobs-list {
         grid-template-columns: 1fr;
     }
 }
