@@ -1,6 +1,6 @@
 
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
-
+import Register from './pages/Register';
 import Navbar from './components/Navbar';
 import Home from './pages/Home';
 import Jobs from './pages/Jobs';
@@ -21,7 +21,7 @@ function App() {
                 <Route path="/jobs" element={<Jobs />} />
 
                 <Route path="/jobs/:id" element={<JobDetails />} />
-
+               <Route path="/register" element={<Register />} />
             </Routes>
 
         </BrowserRouter>
