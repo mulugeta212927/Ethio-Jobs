@@ -68,3 +68,18 @@
         justify-content: center;
     }
 }
+
+.logout-btn {
+    padding: 9px 16px;
+    background-color: #dc2626;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+.logout-btn:hover {
+    background-color: #b91c1c;
+}
+
